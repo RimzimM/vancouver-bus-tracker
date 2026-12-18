@@ -1,0 +1,30 @@
+{
+  "routes": {
+    "R99": { "short": "99", "long": "Commercial-Broadway / UBC (B-Line)", "color": "F7941D", "text": "000000", "type": 3 },
+    "R4": { "short": "R4", "long": "41st Ave / Joyce Stn / UBC", "color": "0060A9", "text": "FFFFFF", "type": 3 },
+    "R14": { "short": "14", "long": "UBC / Hastings", "color": "0060A9", "text": "FFFFFF", "type": 3 },
+    "R9": { "short": "9", "long": "Alma / Boundary / Commercial-Broadway Stn", "color": "0060A9", "text": "FFFFFF", "type": 3 },
+    "R25": { "short": "25", "long": "Brentwood Stn / UBC", "color": "0060A9", "text": "FFFFFF", "type": 3 }
+  },
+  "stops": [
+    ["S1", "50001", "Commercial-Broadway Stn @ Bay 1", 49.2626, -123.0693],
+    ["S2", "50002", "WB W Broadway @ Granville St", 49.2634, -123.1388],
+    ["S3", "50003", "WB W Broadway @ Cambie St", 49.2632, -123.1150],
+    ["S4", "50004", "UBC Exchange @ Bay 7", 49.2676, -123.2470],
+    ["S5", "50005", "EB W 41st Ave @ Dunbar St", 49.2344, -123.1855],
+    ["S6", "50006", "WB W Hastings St @ Granville St", 49.2853, -123.1140],
+    ["S7", "50007", "Joyce Stn @ Bay 2", 49.2384, -123.0318],
+    ["S8", "50008", "WB W Broadway @ Main St", 49.2628, -123.1003]
+  ],
+  "trips": {
+    "T99A": ["R99", "UBC"],
+    "T99B": ["R99", "Commercial-Broadway Stn"],
+    "T99C": ["R99", "UBC"],
+    "T4A": ["R4", "UBC"],
+    "T4B": ["R4", "Joyce Stn"],
+    "T14A": ["R14", "UBC"],
+    "T14B": ["R14", "Hastings"],
+    "T9A": ["R9", "Alma"],
+    "T25A": ["R25", "UBC"]
+  }
+}

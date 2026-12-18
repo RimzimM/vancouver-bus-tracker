@@ -3,12 +3,15 @@
 import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, MapLayerMouseEvent, Map as MapLibreMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { StopInfo, Vehicle } from "@/lib/types";
 
 /** Free vector basemap from OpenFreeMap (no API key, OpenStreetMap data). */
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
 const VANCOUVER: [number, number] = [-123.1, 49.255];
+
+// Served from /public by scripts/copy-maplibre-worker.mjs.
+maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
 
 interface Props {
   vehicles: Vehicle[];
@@ -47,17 +50,26 @@ export default function BusMap({ vehicles, stop, focusKey }: Props) {
   const latest = useRef(vehicles);
   latest.current = vehicles;
   const focused = useRef<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   // Create the map once.
   useEffect(() => {
     if (!container.current) return;
-    const m = new maplibregl.Map({
-      container: container.current,
-      style: STYLE,
-      center: VANCOUVER,
-      zoom: 11.2,
-      attributionControl: { compact: true },
-    });
+    let m: MapLibreMap;
+    try {
+      m = new maplibregl.Map({
+        container: container.current,
+        style: STYLE,
+        center: VANCOUVER,
+        zoom: 11.2,
+        attributionControl: { compact: true },
+      });
+    } catch (err) {
+      // e.g. WebGL disabled: keep the rest of the app usable.
+      console.error(err);
+      setFailed(true);
+      return;
+    }
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     m.on("load", () => {
       m.addSource("buses", { type: "geojson", data: toGeoJSON(latest.current) });
@@ -139,6 +151,15 @@ export default function BusMap({ vehicles, stop, focusKey }: Props) {
     stopMarker.current = new maplibregl.Marker({ element: el }).setLngLat([stop.lon, stop.lat]).addTo(m);
     m.flyTo({ center: [stop.lon, stop.lat], zoom: 15, duration: 600 });
   }, [stop]);
+
+  if (failed) {
+    return (
+      <div className="flex h-full min-h-[360px] items-center justify-center p-6 text-center text-sm text-slate-600">
+        The map can&apos;t be shown in this browser (WebGL is unavailable). Stops, arrivals and routes still work in the
+        panel.
+      </div>
+    );
+  }
 
   return (
     <div
